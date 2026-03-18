@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz – Les Cités Grecques 🏛</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose-50:  #fff0f6;
+    --rose-100: #ffe0ee;
+    --rose-200: #ffb3d1;
+    --rose-300: #ff80b0;
+    --rose-400: #ff4d8d;
+    --rose-500: #e8357a;
+    --rose-600: #c0245e;
+    --gold:     #d4a017;
+    --gold-l:   #fef3c7;
+    --terra:    #7c2d12;
+    --gray:     #4a3040;
+    --white:    #ffffff;
+  }
+
+- { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+font-family: ‘Nunito’, sans-serif;
+background: linear-gradient(135deg, #fff0f6 0%, #ffe0ee 40%, #ffd6e8 100%);
+min-height: 100vh;
+padding: 20px;
+color: var(–gray);
+}
+
+/* floating petals */
+.petal {
+position: fixed;
+width: 18px; height: 22px;
+background: radial-gradient(ellipse at 40% 30%, #ffb3d1, #e8357a88);
+border-radius: 50% 50% 50% 0;
+opacity: 0.35;
+animation: fall linear infinite;
+pointer-events: none;
+z-index: 0;
+}
+@keyframes fall {
+0%   { transform: translateY(-40px) rotate(0deg); opacity: 0.4; }
+100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+}
+
+.container {
+max-width: 780px;
+margin: 0 auto;
+position: relative;
+z-index: 1;
+}
+
+/* HEADER */
+.header {
+text-align: center;
+padding: 40px 20px 30px;
+}
+.header .emoji-row {
+font-size: 2.4rem;
+margin-bottom: 12px;
+animation: bounce 2s ease-in-out infinite;
+}
+@keyframes bounce {
+0%,100% { transform: translateY(0); }
+50%      { transform: translateY(-8px); }
+}
+.header h1 {
+font-family: ‘Playfair Display’, serif;
+font-size: 2.6rem;
+font-weight: 700;
+color: var(–rose-600);
+text-shadow: 2px 2px 0 #ffb3d1;
+margin-bottom: 8px;
+line-height: 1.1;
+}
+.header .subtitle {
+font-size: 1rem;
+color: var(–rose-500);
+font-weight: 600;
+letter-spacing: 0.05em;
+}
+
+/* SCORE BAR */
+.score-bar {
+display: flex;
+justify-content: center;
+gap: 24px;
+margin: 0 0 28px;
+flex-wrap: wrap;
+}
+.score-pill {
+background: white;
+border: 2.5px solid var(–rose-300);
+border-radius: 50px;
+padding: 8px 22px;
+font-weight: 800;
+font-size: 1rem;
+color: var(–rose-600);
+box-shadow: 0 3px 12px #ffb3d150;
+transition: transform .2s;
+}
+.score-pill span { color: var(–rose-400); }
+
+/* PROGRESS */
+.progress-wrap {
+background: #ffcfe3;
+border-radius: 20px;
+height: 10px;
+margin-bottom: 28px;
+overflow: hidden;
+}
+.progress-bar {
+height: 100%;
+background: linear-gradient(90deg, var(–rose-400), var(–rose-600));
+border-radius: 20px;
+transition: width .5s cubic-bezier(.4,0,.2,1);
+}
+
+/* QUESTION CARD */
+.card {
+background: white;
+border-radius: 24px;
+padding: 32px 30px 28px;
+box-shadow: 0 8px 32px #e8357a22, 0 2px 8px #e8357a10;
+border: 2px solid #ffcfe3;
+margin-bottom: 20px;
+animation: slideIn .35s cubic-bezier(.4,0,.2,1);
+}
+@keyframes slideIn {
+from { opacity: 0; transform: translateY(18px) scale(.98); }
+to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.q-num {
+display: inline-block;
+background: linear-gradient(135deg, var(–rose-400), var(–rose-600));
+color: white;
+font-size: .8rem;
+font-weight: 800;
+padding: 4px 14px;
+border-radius: 50px;
+margin-bottom: 16px;
+letter-spacing: .07em;
+text-transform: uppercase;
+}
+.q-text {
+font-family: ‘Playfair Display’, serif;
+font-size: 1.35rem;
+font-weight: 700;
+color: var(–gray);
+line-height: 1.45;
+margin-bottom: 24px;
+}
+
+/* OPTIONS */
+.options {
+display: grid;
+gap: 12px;
+}
+.opt {
+display: flex;
+align-items: center;
+gap: 14px;
+padding: 14px 18px;
+border: 2.5px solid #ffcfe3;
+border-radius: 16px;
+cursor: pointer;
+font-size: 1rem;
+font-weight: 600;
+color: var(–gray);
+background: var(–rose-50);
+transition: all .18s;
+position: relative;
+overflow: hidden;
+}
+.opt:hover:not(.disabled) {
+border-color: var(–rose-400);
+background: #ffe0ee;
+transform: translateX(4px);
+box-shadow: -4px 0 0 var(–rose-400);
+}
+.opt-letter {
+width: 34px; height: 34px;
+border-radius: 50%;
+background: linear-gradient(135deg, var(–rose-200), var(–rose-300));
+display: flex; align-items: center; justify-content: center;
+font-weight: 800; font-size: .95rem; color: var(–rose-600);
+flex-shrink: 0;
+transition: all .2s;
+}
+.opt.correct {
+background: #f0fdf4;
+border-color: #22c55e;
+color: #166534;
+animation: correctPop .3s ease;
+}
+.opt.correct .opt-letter {
+background: #22c55e;
+color: white;
+}
+.opt.wrong {
+background: #fef2f2;
+border-color: #ef4444;
+color: #991b1b;
+animation: shake .3s ease;
+}
+.opt.wrong .opt-letter {
+background: #ef4444;
+color: white;
+}
+.opt.reveal {
+background: #f0fdf4;
+border-color: #22c55e66;
+color: #166534;
+}
+.opt.disabled { cursor: default; }
+
+@keyframes correctPop {
+0%   { transform: scale(1); }
+50%  { transform: scale(1.03); }
+100% { transform: scale(1); }
+}
+@keyframes shake {
+0%,100% { transform: translateX(0); }
+25%     { transform: translateX(-6px); }
+75%     { transform: translateX(6px); }
+}
+
+/* FEEDBACK */
+.feedback {
+margin-top: 18px;
+padding: 14px 18px;
+border-radius: 14px;
+font-size: .95rem;
+font-weight: 600;
+line-height: 1.5;
+animation: fadeIn .3s ease;
+display: none;
+}
+.feedback.show { display: block; }
+.feedback.ok {
+background: #f0fdf4;
+border-left: 4px solid #22c55e;
+color: #166534;
+}
+.feedback.ko {
+background: #fef2f2;
+border-left: 4px solid #ef4444;
+color: #991b1b;
+}
+@keyframes fadeIn {
+from { opacity: 0; transform: translateY(6px); }
+to   { opacity: 1; transform: translateY(0); }
+}
+
+/* NEXT BUTTON */
+.btn-next {
+display: none;
+margin-top: 20px;
+width: 100%;
+padding: 15px;
+background: linear-gradient(135deg, var(–rose-400), var(–rose-600));
+color: white;
+border: none;
+border-radius: 16px;
+font-family: ‘Nunito’, sans-serif;
+font-size: 1.05rem;
+font-weight: 800;
+cursor: pointer;
+transition: all .2s;
+box-shadow: 0 4px 16px #e8357a44;
+letter-spacing: .03em;
+}
+.btn-next.show { display: block; }
+.btn-next:hover {
+transform: translateY(-2px);
+box-shadow: 0 8px 24px #e8357a55;
+}
+.btn-next:active { transform: translateY(0); }
+
+/* RESULTS */
+.results {
+display: none;
+text-align: center;
+padding: 50px 30px;
+background: white;
+border-radius: 28px;
+box-shadow: 0 12px 40px #e8357a22;
+border: 2px solid #ffcfe3;
+animation: slideIn .4s ease;
+}
+.results.show { display: block; }
+.results .trophy { font-size: 5rem; margin-bottom: 16px; }
+.results h2 {
+font-family: ‘Playfair Display’, serif;
+font-size: 2rem;
+color: var(–rose-600);
+margin-bottom: 8px;
+}
+.results .final-score {
+font-size: 3.5rem;
+font-weight: 800;
+color: var(–rose-500);
+margin: 16px 0 8px;
+text-shadow: 2px 2px 0 #ffb3d1;
+}
+.results .mention {
+font-size: 1.1rem;
+font-weight: 700;
+margin-bottom: 30px;
+color: var(–gray);
+padding: 10px 20px;
+background: var(–rose-50);
+border-radius: 50px;
+display: inline-block;
+}
+.review-list {
+text-align: left;
+margin: 24px 0;
+}
+.review-item {
+padding: 12px 16px;
+border-radius: 12px;
+margin-bottom: 10px;
+font-size: .9rem;
+line-height: 1.5;
+}
+.review-item.ok { background: #f0fdf4; border-left: 4px solid #22c55e; color: #166534; }
+.review-item.ko { background: #fef2f2; border-left: 4px solid #ef4444; color: #991b1b; }
+.btn-restart {
+padding: 15px 40px;
+background: linear-gradient(135deg, var(–rose-400), var(–rose-600));
+color: white;
+border: none;
+border-radius: 50px;
+font-family: ‘Nunito’, sans-serif;
+font-size: 1.1rem;
+font-weight: 800;
+cursor: pointer;
+transition: all .2s;
+box-shadow: 0 6px 20px #e8357a44;
+}
+.btn-restart:hover {
+transform: translateY(-3px);
+box-shadow: 0 10px 28px #e8357a55;
+}
+
+/* decorative flowers */
+.deco { font-size: 1.3rem; position: absolute; opacity: .25; pointer-events: none; }
+</style>
+
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="emoji-row">🏛 🌸 ⚡ 🌸 🏺</div>
+    <h1>Les Cités Grecques<br><em>dans l'Antiquité</em></h1>
+    <p class="subtitle">Quiz de révision — 15 questions</p>
+  </div>
+
+  <div class="score-bar">
+    <div class="score-pill">Question <span id="qNum">1</span> / 15</div>
+    <div class="score-pill">Score <span id="scoreVal">0</span> / <span id="totalVal">0</span></div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progressBar" style="width:0%"></div>
+  </div>
+
+  <div id="quizArea">
+    <div class="card" id="card">
+      <div class="q-num" id="qLabel">Question 1</div>
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="optionsBox"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="btn-next" id="btnNext" onclick="nextQ()">Question suivante →</button>
+    </div>
+  </div>
+
+  <div class="results" id="results">
+    <div class="trophy" id="trophy"></div>
+    <h2 id="resultsTitle"></h2>
+    <div class="final-score" id="finalScore"></div>
+    <div class="mention" id="mention"></div>
+    <div class="review-list" id="reviewList"></div>
+    <button class="btn-restart" onclick="restart()">🔄  Recommencer le quiz</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "Qu'est-ce qu'une « polis » dans la Grèce antique ?",
+    opts: ["Un dieu protecteur de la Grèce","Une cité-État indépendante avec son propre gouvernement","Un temple dédié aux dieux olympiens","Un général militaire grec"],
+    ans: 1,
+    exp: "✅ La polis (pluriel : poleis) est une cité-État indépendante. Chaque polis a ses propres lois, son gouvernement, sa monnaie et ses dieux protecteurs."
+  },
+  {
+    q: "Comment appelle-t-on la colline fortifiée qui domine la ville grecque, où se trouvent les temples ?",
+    opts: ["L'agora","La chôra","L'acropole","Le stade"],
+    ans: 2,
+    exp: "✅ L'acropole (du grec akros = élevé + polis = ville) est la colline fortifiée avec les temples. Le plus célèbre est l'Acropole d'Athènes avec le Parthénon."
+  },
+  {
+    q: "Quelle est la fonction de l'agora dans une cité grecque ?",
+    opts: ["C'est la résidence du roi","C'est la place centrale pour le commerce, la politique et la vie publique","C'est le temple de la divinité protectrice","C'est le quartier réservé aux esclaves"],
+    ans: 1,
+    exp: "✅ L'agora est la place centrale de la cité : on y fait du commerce, on y discute politique, on y rend la justice. C'est le cœur de la vie publique grecque."
+  },
+  {
+    q: "Quelle cité grecque est considérée comme le berceau de la démocratie ?",
+    opts: ["Sparte","Corinthe","Thèbes","Athènes"],
+    ans: 3,
+    exp: "✅ Athènes ! La démocratie athénienne naît avec les réformes de Clisthène en 508 av. J.-C. Les citoyens se réunissent à l'Ecclesia pour voter les lois."
+  },
+  {
+    q: "Quel régime politique caractérise la cité de Sparte ?",
+    opts: ["Une démocratie directe","Une monarchie absolue","Une oligarchie militaire avec deux rois","Une tyrannie exercée par un seul homme"],
+    ans: 2,
+    exp: "✅ Sparte est une oligarchie militaire : deux rois se partagent le pouvoir avec les éphores (magistrats). Toute la société est organisée autour de l'armée."
+  },
+  {
+    q: "À Sparte, comment s'appelle l'éducation militaire obligatoire pour les garçons dès l'âge de 7 ans ?",
+    opts: ["L'éphébie","L'agôgé","La palestre","La chôra"],
+    ans: 1,
+    exp: "✅ L'agôgé est le système d'éducation militaire spartiate. Les garçons quittent leur famille à 7 ans et vivent en caserne pour devenir des guerriers."
+  },
+  {
+    q: "Dans la cité grecque, qui sont les citoyens ?",
+    opts: ["Tous les habitants de la cité","Les hommes libres nés dans la cité, qui ont des droits politiques","Les femmes et les hommes ayant de l'argent","Les étrangers qui habitent dans la cité depuis plus de 10 ans"],
+    ans: 1,
+    exp: "✅ Le citoyen est un homme libre né dans la cité. Les femmes, les métèques (étrangers) et les esclaves sont exclus de la vie politique."
+  },
+  {
+    q: "Quelle est la déesse protectrice d'Athènes ?",
+    opts: ["Héra","Aphrodite","Athéna","Artémis"],
+    ans: 2,
+    exp: "✅ Athéna, déesse de la sagesse et de la guerre stratégique, protège Athènes. Le Parthénon, sur l'Acropole, lui est dédié."
+  },
+  {
+    q: "Quand ont eu lieu les premiers Jeux Olympiques de l'Antiquité ?",
+    opts: ["1000 av. J.-C.","776 av. J.-C.","594 av. J.-C.","490 av. J.-C."],
+    ans: 1,
+    exp: "✅ Les premiers Jeux Olympiques se déroulent en 776 av. J.-C. à Olympie, en l'honneur de Zeus. Ils réunissent toutes les cités grecques et se tiennent tous les 4 ans."
+  },
+  {
+    q: "Qu'est-ce que l'ostracisme à Athènes ?",
+    opts: ["Un impôt sur les marchandises importées","Un vote pour exiler un citoyen jugé dangereux pour la démocratie","Une fête religieuse en l'honneur de Zeus","Un combat de gladiateurs organisé à l'agora"],
+    ans: 1,
+    exp: "✅ L'ostracisme est un vote par lequel les Athéniens peuvent exiler un citoyen jugé trop puissant ou dangereux pour la démocratie, pendant 10 ans."
+  },
+  {
+    q: "Comment s'appelle le territoire agricole qui entoure la ville dans une cité grecque ?",
+    opts: ["L'acropole","L'agora","La chôra","Le Pirée"],
+    ans: 2,
+    exp: "✅ La chôra désigne les terres agricoles qui entourent la ville. On y cultivait le blé, la vigne et l'olivier — les trois cultures de base du monde grec."
+  },
+  {
+    q: "Quel personnage est célèbre pour avoir mené Athènes à son apogée au Ve siècle av. J.-C. ?",
+    opts: ["Alexandre le Grand","Solon","Périclès","Léonidas"],
+    ans: 2,
+    exp: "✅ Périclès gouverne Athènes de 461 à 429 av. J.-C. Il fait construire le Parthénon, développe la flotte et renforce la démocratie. Le Ve siècle est surnommé le « Siècle de Périclès »."
+  },
+  {
+    q: "Quelle cité était connue comme la grande puissance commerciale grâce à sa position entre deux mers ?",
+    opts: ["Sparte","Milet","Corinthe","Thèbes"],
+    ans: 2,
+    exp: "✅ Corinthe est située sur l'isthme de Corinthe, entre la mer Égée et la mer Ionienne. Cette position en fait un centre commercial majeur du monde grec."
+  },
+  {
+    q: "À quelle bataille (371 av. J.-C.) Thèbes mit-elle fin à l'hégémonie de Sparte sur la Grèce ?",
+    opts: ["Bataille de Marathon","Bataille de Leuctres","Bataille des Thermopyles","Bataille de Salamine"],
+    ans: 1,
+    exp: "✅ À la bataille de Leuctres (371 av. J.-C.), le général thébain Épaminondas écrase l'armée spartiate. C'est la fin de la domination de Sparte sur la Grèce."
+  },
+  {
+    q: "Qu'est-ce qui met fin à l'indépendance des cités grecques au IVe siècle av. J.-C. ?",
+    opts: ["Une grande épidémie qui décime la population","La conquête de Philippe II de Macédoine en 338 av. J.-C.","Un tremblement de terre qui détruit les principales villes","Une alliance permanente entre toutes les cités"],
+    ans: 1,
+    exp: "✅ En 338 av. J.-C., Philippe II de Macédoine bat les cités grecques à la bataille de Chéronée. Son fils Alexandre le Grand étend ensuite l'empire jusqu'en Inde."
+  },
+];
+
+let current = 0, score = 0, answered = 0;
+const results_log = [];
+
+function renderQ() {
+  const q = questions[current];
+  document.getElementById('qLabel').textContent = `Question ${current+1}`;
+  document.getElementById('qNum').textContent = current+1;
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('btnNext').className = 'btn-next';
+
+  const box = document.getElementById('optionsBox');
+  box.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'opt';
+    div.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
+    div.onclick = () => choose(i, div);
+    box.appendChild(div);
+  });
+
+  // Refresh card animation
+  const card = document.getElementById('card');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = '';
+
+  updateUI();
+}
+
+function choose(idx, el) {
+  const q = questions[current];
+  const opts = document.querySelectorAll('.opt');
+  opts.forEach(o => { o.classList.add('disabled'); o.onclick = null; });
+
+  const fb = document.getElementById('feedback');
+
+  if (idx === q.ans) {
+    el.classList.add('correct');
+    score++;
+    answered++;
+    fb.className = 'feedback ok show';
+    fb.textContent = q.exp;
+    results_log.push({q: q.q, ok: true, ans: q.opts[q.ans]});
+  } else {
+    el.classList.add('wrong');
+    opts[q.ans].classList.add('reveal');
+    answered++;
+    fb.className = 'feedback ko show';
+    fb.textContent = `❌ Pas tout à fait ! ${q.exp}`;
+    results_log.push({q: q.q, ok: false, ans: q.opts[q.ans]});
+  }
+
+  updateUI();
+
+  const btn = document.getElementById('btnNext');
+  btn.className = 'btn-next show';
+  if (current === questions.length - 1) {
+    btn.textContent = '🏁  Voir mes résultats';
+  }
+}
+
+function nextQ() {
+  current++;
+  if (current >= questions.length) {
+    showResults();
+  } else {
+    renderQ();
+  }
+}
+
+function updateUI() {
+  document.getElementById('scoreVal').textContent = score;
+  document.getElementById('totalVal').textContent = answered;
+  const pct = ((current) / questions.length) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+function showResults() {
+  document.getElementById('quizArea').style.display = 'none';
+  const res = document.getElementById('results');
+  res.className = 'results show';
+
+  const pct = score / questions.length;
+  let trophy, title, mention;
+  if (pct >= 0.93)      { trophy='🏆'; title='Parfait ! Tu es une experte !'; mention='Excellent — 🌸 Bravo Yousra !'; }
+  else if (pct >= 0.8)  { trophy='🥇'; title='Très bien joué !'; mention='Très bien — continue comme ça !'; }
+  else if (pct >= 0.6)  { trophy='🥈'; title='Bon travail !'; mention='Bien — relis la fiche et recommence !'; }
+  else if (pct >= 0.4)  { trophy='📚'; title='Il faut réviser encore un peu…'; mention='À retravailler — relis bien la fiche !'; }
+  else                  { trophy='💪'; title='Courage, on continue !'; mention='À reprendre depuis le début de la fiche.'; }
+
+  document.getElementById('trophy').textContent = trophy;
+  document.getElementById('resultsTitle').textContent = title;
+  document.getElementById('finalScore').textContent = `${score} / ${questions.length}`;
+  document.getElementById('mention').textContent = mention;
+  document.getElementById('progressBar').style.width = '100%';
+
+  const list = document.getElementById('reviewList');
+  list.innerHTML = '<h3 style="font-family:Playfair Display,serif;color:#c0245e;margin-bottom:14px;font-size:1.1rem;">Récapitulatif :</h3>';
+  results_log.forEach((r,i) => {
+    const div = document.createElement('div');
+    div.className = `review-item ${r.ok ? 'ok' : 'ko'}`;
+    div.innerHTML = `<strong>${r.ok ? '✅' : '❌'} Q${i+1}</strong> — ${r.q}<br><em>Bonne réponse : ${r.ans}</em>`;
+    list.appendChild(div);
+  });
+}
+
+function restart() {
+  current = 0; score = 0; answered = 0;
+  results_log.length = 0;
+  document.getElementById('quizArea').style.display = 'block';
+  document.getElementById('results').className = 'results';
+  document.getElementById('scoreVal').textContent = 0;
+  document.getElementById('totalVal').textContent = 0;
+  renderQ();
+}
+
+// Generate floating petals
+function makePetals() {
+  const colors = ['#ffb3d1','#ff80b0','#e8357a88','#ffd6e8'];
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (6 + Math.random() * 10) + 's';
+    p.style.animationDelay = (Math.random() * 12) + 's';
+    p.style.background = `radial-gradient(ellipse at 40% 30%, ${colors[Math.floor(Math.random()*colors.length)]}, transparent)`;
+    p.style.transform = `rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(p);
+  }
+}
+
+makePetals();
+renderQ();
+</script>
+
+</body>
+</html>
